@@ -213,11 +213,14 @@
   }
   modeBtn.onclick = () => setReading(!document.body.classList.contains("reading"));
 
+  // Canvas by default; reading view on narrow screens. The inline script after
+  // <body> picks the mode before first paint, so there is no layout flash.
   window.addEventListener("load", () => {
-    drawWires();
-    setReading(true);
+    const reading = document.body.classList.contains("reading");
+    setReading(reading);
     const initial = location.hash.slice(1);
     if (["r1", "r3", "r2", "r4"].includes(initial)) go(initial, true);
+    requestAnimationFrame(() => document.body.classList.remove("booting"));
   });
   window.addEventListener("hashchange", () => {
     const id = location.hash.slice(1);

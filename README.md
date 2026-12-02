@@ -22,7 +22,7 @@ Plain HTML, CSS and JavaScript; no build step, no backend. To run it locally:
 python -m http.server 8000
 ```
 
-The site opens in reading view for legibility; the canvas remains available. Link directly to the
+The site opens on the canvas, fitted to the overview; narrow screens open in reading view. Link directly to the
 workflow at https://bdo.recd.stream/#r2. Prior usage estimates have been removed from the work example.
 
 `bounded-model.js` owns path definitions, execution, parent tool budgets and monitoring.
