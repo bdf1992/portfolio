@@ -283,3 +283,9 @@ body.booting .world{opacity:0}
     --on-accent: #ffffff;
   }
 }
+
+/* The case: keep its three controls on one line at canvas width. */
+#r1-case .row { flex-wrap: nowrap; gap: 6px; }
+#r1-case .row .btn { font-size: 13px; padding: 8px 11px; white-space: nowrap; }
+
+#r3-mcp > p.small { margin-top: 12px; }

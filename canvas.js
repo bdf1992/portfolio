@@ -26,14 +26,15 @@
   }
 
   // Fly the camera so that the given world rectangle fills the screen.
-  function fit(rect, instant) {
+  function fit(rect, instant, anchorTop) {
     const vw = viewport.clientWidth, vh = viewport.clientHeight;
-    const top = 64, pad = 28;
+    const top = 72, pad = 28;
     const s = clamp(Math.min((vw - pad * 2) / rect.w, (vh - top - pad) / rect.h));
     const target = {
       s,
       x: (vw - rect.w * s) / 2 - rect.x * s,
-      y: top + (vh - top - pad - rect.h * s) / 2 - rect.y * s,
+      // Regions pin to just under the toolbar so their headings never slide beneath it.
+      y: anchorTop ? top - rect.y * s : top + (vh - top - pad - rect.h * s) / 2 - rect.y * s,
     };
     if (instant) { Object.assign(cam, target); apply(); return; }
     const from = { ...cam }, t0 = performance.now(), dur = 420;
@@ -72,8 +73,9 @@
       const b = box(document.getElementById("intro"));
       return fit({ x: b.x + b.w / 2 - 800, y: b.y - 200, w: 1600, h: 1000 }, instant);
     }
+    drawWires();  // settle row heights before measuring
     const b = box(document.getElementById(id));
-    fit({ x: b.x - 10, y: b.y - 30, w: b.w + 20, h: b.h + 40 }, instant);
+    fit({ x: b.x - 10, y: b.y - 30, w: b.w + 20, h: b.h + 40 }, instant, true);
   }
 
   // ---- connectors between cards ----
@@ -112,8 +114,11 @@
       let rowY = frame.offsetTop + 80;
       for (const row of region.rows) {
         const cards = row.map(id => document.getElementById(id));
-        cards.forEach(card => card.style.setProperty("--y", `${rowY}px`));
-        rowY += Math.max(...cards.map(card => card.offsetHeight)) + 32;
+        cards.forEach(card => { card.style.setProperty("--y", `${rowY}px`); card.style.minHeight = ""; });
+        const tallest = Math.max(...cards.map(card => card.offsetHeight));
+        // Cards sharing a row share a height, so their tops and bottoms line up.
+        if (cards.length > 1) cards.filter(c => !c.classList.contains("note")).forEach(card => (card.style.minHeight = `${tallest}px`));
+        rowY += tallest + 32;
       }
       frame.style.setProperty("--h", `${rowY - frame.offsetTop}px`);
     }
@@ -227,6 +232,13 @@
     if (["r1", "r3", "r2", "r4"].includes(initial)) go(initial, true);
     else if (!reading) go("home", true);
     requestAnimationFrame(() => document.body.classList.remove("booting"));
+    // Web fonts can change card heights after load; re-settle the layout once they arrive.
+    document.fonts && document.fonts.ready.then(() => {
+      if (document.body.classList.contains("reading")) return;
+      drawWires();
+      const id = location.hash.slice(1);
+      go(["r1", "r2", "r3", "r4"].includes(id) ? id : "home", true);
+    });
   });
   window.addEventListener("hashchange", () => {
     const id = location.hash.slice(1);
