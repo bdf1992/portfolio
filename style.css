@@ -289,3 +289,31 @@ body.booting .world{opacity:0}
 #r1-case .row .btn { font-size: 13px; padding: 8px 11px; white-space: nowrap; }
 
 #r3-mcp > p.small { margin-top: 12px; }
+
+/* Revision replay and outcome comparison */
+#ba-frame-comparison{display:grid;gap:6px;font-size:13px}
+.cmp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#ba-replay{margin:12px 0}
+#ba-replay h4{margin:0 0 8px}
+.kv-table.replay{width:100%;font-size:12px;border-collapse:collapse}
+.kv-table.replay th,.kv-table.replay td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+.kv-table.replay td.regress{color:var(--no);font-weight:600}
+
+/* Evidence: what runs here, source, checks, limits */
+.sim-label{font-size:12.5px;line-height:1.5;margin:6px 0 10px;padding:6px 10px;border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:4px;color:var(--ink)}
+dl.ev{display:grid;grid-template-columns:118px 1fr;gap:8px 14px;margin:6px 0 10px;font-size:13px;line-height:1.55}
+dl.ev dt{color:var(--muted);font-weight:600}
+dl.ev dd{margin:0}
+.kv-table.story td{vertical-align:top;padding:7px 8px;font-size:13px;line-height:1.55}
+.kv-table.story td:first-child{color:var(--muted);font-weight:600;white-space:nowrap;width:92px}
+/* Semantic zoom: readable section summaries when the whole canvas is in view */
+.frame > .summary{display:none}
+body.far .frame > .summary{display:flex;flex-direction:column;gap:22px;position:absolute;inset:90px 50px auto 50px;padding:44px;
+  text-align:left;background:var(--card-solid);border:1px solid var(--line);border-radius:18px;color:var(--ink);cursor:pointer;font:inherit;z-index:3}
+body.far .frame > .summary b{font-size:64px;line-height:1.1}
+body.far .frame > .summary span{font-size:40px;line-height:1.35}
+body.far .card:not(.intro){opacity:.12;pointer-events:none}
+/* Visible keyboard focus everywhere, including SVG graph nodes */
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+svg g.node:focus{outline:none}
+svg g.node:focus-visible rect{stroke:var(--accent);stroke-width:3}

@@ -1,15 +1,26 @@
 {
-  "version": 4,
+  "version": 5,
   "profile": "routine-change",
   "entrypoint": "node scripts/check-workflow.cjs",
-  "maximumCollectedCases": 20,
+  "maximumCollectedCases": 21,
   "maximumRunnerMilliseconds": 20000,
   "minimumExecutableLineCoverage": 90,
-  "productionSourceScope": ["bounded-model.js"],
-  "testFiles": ["test/bounded-model.test.cjs"],
-  "scopeChange": "The rejected separate reprint/intake implementations are retired. One shared graph/runtime/author-monitor model drives demos1+3. Parent14tool budget covers two authorings (8 calls) and three observed child runs (6 calls); two-version/three-run caps remain. Twenty cases cover behavior and bounds, with unchanged time and coverage minimum.",
+  "productionSourceScope": [
+    "bounded-model.js"
+  ],
+  "testFiles": [
+    "test/bounded-model.test.cjs"
+  ],
+  "scopeChange": "Revisions are gated by a replay of every sample request: a candidate that turns a completed request into a handoff is rejected and recorded, and the next candidate (one lookup before handoff) is installed only if nothing completed gets worse. Parent tool budget rises from 14 to 16 to pay for two replays. One case added for the review counterexample; time and coverage minimums unchanged.",
   "coverageDenominator": "Complete bounded-model.js; native V8 executable-line coverage including unimported scoped lines",
-  "browserAcceptanceScope": ["demos.js", "workflow-view.js", "canvas.js", "index.html", "style.css", "existing demo behavior"],
+  "browserAcceptanceScope": [
+    "demos.js",
+    "workflow-view.js",
+    "canvas.js",
+    "index.html",
+    "style.css",
+    "existing demo behavior"
+  ],
   "browserCoverageLimit": "Browser acceptance is behavioral and visual; no UI line-coverage percentage is claimed",
   "evidenceDirectory": "verification"
 }

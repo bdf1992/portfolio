@@ -9,6 +9,8 @@
 
   function apply() {
     world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`;
+    // Semantic zoom: when text would be too small to read, show each section's summary instead.
+    document.body.classList.toggle("far", cam.s < 0.42);
   }
   function clamp(s) { return Math.min(MAX, Math.max(MIN, s)); }
 
@@ -29,7 +31,10 @@
   function fit(rect, instant, anchorTop) {
     const vw = viewport.clientWidth, vh = viewport.clientHeight;
     const top = 72, pad = 28;
-    const s = clamp(Math.min((vw - pad * 2) / rect.w, (vh - top - pad) / rect.h));
+    // Sections fit their width and pin to the top, so tall sections stay readable and scroll by panning;
+    // only the overview and home view shrink to fit their height.
+    const wfit = (vw - pad * 2) / rect.w, hfit = (vh - top - pad) / rect.h;
+    const s = clamp(anchorTop ? Math.max(Math.min(wfit, hfit), Math.min(wfit, 0.6)) : Math.min(wfit, hfit));
     const target = {
       s,
       x: (vw - rect.w * s) / 2 - rect.x * s,
@@ -70,8 +75,9 @@
     if (id === "all") return fit(bounds(), instant);
     if (id === "home") {
       // Open readable: the intro near the top, the first regions peeking in below.
-      const b = box(document.getElementById("intro"));
-      return fit({ x: b.x + b.w / 2 - 800, y: b.y - 200, w: 1600, h: 1000 }, instant);
+      // Identity and the first working example together: the intro above the workflow and its case.
+      const i = box(document.getElementById("intro")), g = box(document.getElementById("r1-graph"));
+      return fit({ x: -20, y: i.y - 20, w: 1160, h: g.y + g.h - i.y + 40 }, instant);
     }
     drawWires();  // settle row heights before measuring
     const b = box(document.getElementById(id));
@@ -104,9 +110,9 @@
     if (document.body.classList.contains("reading")) return;
     // Each row follows the tallest card above it, including after a look or content change.
     const regions = [
-      { id: "r1", rows: [["r1-graph", "r1-case"], ["r1-note"]] },
+      { id: "r1", rows: [["r1-graph", "r1-case"], ["r1-note", "r1-evidence"]] },
       { id: "r2", rows: [["r2-workspace"], ["r2-note"]] },
-      { id: "r3", rows: [["r3-ask", "r3-rule"], ["r3-ui", "r3-api", "r3-mcp"]] },
+      { id: "r3", rows: [["r3-ask", "r3-rule"], ["r3-ui", "r3-api", "r3-mcp"], ["r3-note"]] },
       { id: "r4", rows: [["r4-pick", "r4-char"], ["r4-api", "r4-note"]] },
     ];
     for (const region of regions) {
@@ -233,9 +239,12 @@
     else if (!reading) go("home", true);
     requestAnimationFrame(() => document.body.classList.remove("booting"));
     // Web fonts can change card heights after load; re-settle the layout once they arrive.
+    let interacted = false;
+    ["pointerdown", "wheel", "keydown"].forEach((t) => window.addEventListener(t, () => (interacted = true), { once: true, capture: true }));
     document.fonts && document.fonts.ready.then(() => {
       if (document.body.classList.contains("reading")) return;
       drawWires();
+      if (interacted) return;  // never yank the camera away from where the visitor has already moved it
       const id = location.hash.slice(1);
       go(["r1", "r2", "r3", "r4"].includes(id) ? id : "home", true);
     });
@@ -250,6 +259,41 @@
     e.preventDefault();
     history.replaceState(null, "", `#${id}`);
     go(id);
+  });
+  // Section summaries (shown when zoomed out) open their section.
+  document.addEventListener("click", (e) => {
+    const sum = e.target.closest && e.target.closest(".summary[data-go]");
+    if (!sum || document.body.classList.contains("reading")) return;
+    history.replaceState(null, "", `#${sum.dataset.go}`);
+    go(sum.dataset.go);
+  });
+  // Keyboard focus moves the camera: a focused control is never left offscreen.
+  world.addEventListener("focusin", (e) => {
+    if (document.body.classList.contains("reading")) return;
+    // The browser may already have scrolled the clipped viewport to the control; undo that first,
+    // so the measurement below matches what the camera will show.
+    viewport.scrollTop = 0; viewport.scrollLeft = 0;
+    const r = e.target.getBoundingClientRect(), vw = viewport.clientWidth, vh = viewport.clientHeight;
+    const visible = r.left >= 0 && r.right <= vw && r.top >= 72 && r.bottom <= vh;
+    if (visible && !document.body.classList.contains("far")) return;
+    if (e.target.closest(".summary")) return;  // the summary's own click handles navigation
+    // Follow keyboard focus only. Moving the camera on a mouse press would slide the target
+    // out from under the pointer and swallow the click.
+    let keyboard = true;
+    try { keyboard = e.target.matches(":focus-visible"); } catch { /* older browsers: assume keyboard */ }
+    if (!keyboard) return;
+    const card = e.target.closest(".card, .frame");
+    if (!card) return;
+    const region = card.classList.contains("frame") ? card.id : (card.id.match(/^r\d/) || [])[0];
+    if (region) { go(region, true); }
+    else if (card.id === "intro") { go("home", true); }
+    // If the control is still outside after framing its section, center on the control itself.
+    const r2 = e.target.getBoundingClientRect();
+    if (r2.left < 0 || r2.right > vw || r2.top < 72 || r2.bottom > vh) {
+      cam.x += vw / 2 - (r2.left + r2.width / 2);
+      cam.y += (vh + 72) / 2 - (r2.top + r2.height / 2);
+      apply();
+    }
   });
   // The canvas never scrolls; the camera moves. Undo any scroll the browser applies.
   viewport.addEventListener("scroll", () => {

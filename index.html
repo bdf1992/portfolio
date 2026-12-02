@@ -3,13 +3,24 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Brandon Freeman</title>
-<meta name="description" content="Brandon Freeman builds production AI agents, the platforms they run on, and AI-native software delivery. Explore an agent-authored bounded workflow, its execution and monitoring, and shared tools.">
+<title>Brandon Freeman · AI engineer · bounded agent workflows</title>
+<meta name="description" content="Brandon Freeman, AI engineer and product owner at Print Reach (a Fullsteam company). Browser demos of bounded agent workflows, revision replay and connection-policy checks, each linked to its source and tests.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://bdo.recd.stream/">
+<meta property="og:title" content="Brandon Freeman · AI engineer · bounded agent workflows">
+<meta property="og:description" content="Step through bounded agent workflows in the browser: model steps, capped lookups, human approval, and revisions that must pass a replay of every sample request. Source and tests linked from each demo.">
+<meta property="og:image" content="https://bdo.recd.stream/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Brandon Freeman · AI engineer · bounded agent workflows">
+<meta name="twitter:description" content="Bounded agent workflows you can step through, each linked to its source and tests.">
+<meta name="twitter:image" content="https://bdo.recd.stream/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..600&display=swap">
 <link rel="stylesheet" id="look-css" href="looks/night-glass.css">
-<link rel="stylesheet" href="style.css?v=44e6cf22657e">
+<link rel="stylesheet" href="style.css?v=be41cab6fc09">
 </head>
 <body>
 <script>document.body.classList.add(matchMedia("(max-width: 760px)").matches ? "reading" : "booting");</script>
@@ -19,7 +30,7 @@
     <button data-go="all">Overview</button>
     <button data-go="r1">1 · Workflow</button>
     <button data-go="r2">2 · Workflow generation</button>
-    <button data-go="r3">3 · Data &amp; security</button>
+    <button data-go="r3">3 · Connection policy</button>
     <button data-go="r4">4 · Generative UI</button>
   </div>
   <div class="pill zoom-only">
@@ -37,17 +48,18 @@
   <svg class="wires" id="wires" width="1" height="1"></svg>
 
   <!-- ===================== intro ===================== -->
-  <article class="card intro" id="intro" style="--x:2110px;--y:0px;--w:620px">
+  <article class="card intro" id="intro" style="--x:250px;--y:0px;--w:620px">
     <h1>Brandon Freeman</h1>
     <p class="muted">AI engineer and product owner at Print Reach, a Fullsteam company · <a href="https://github.com/bdf1992">github.com/bdf1992</a> · <a href="mailto:bdf1992.fb@gmail.com">bdf1992.fb@gmail.com</a></p>
     <p class="lede">I build AI agents, the platforms they run on, and the AI-native delivery that ships them.</p>
     <p><a class="intro-link" href="#r1">Start with the example workflow →</a></p>
-    <p class="small muted">Browser prototypes · sample data · scripted model responses.</p>
+    <p class="small muted">Browser prototypes · sample data · scripted model responses. Each section says what runs here and links its source and tests.</p>
+    <p class="small">Open to conversations about agent platforms, AI-native delivery and applied AI roles: <a href="mailto:bdf1992.fb@gmail.com">bdf1992.fb@gmail.com</a></p>
   </article>
 
   <!-- ===================== region 1 ===================== -->
   <section class="frame" id="r1" style="--x:0px;--y:460px;--w:1120px;--h:920px">
-    <header><h2>1 · Example workflow</h2><span class="chip">Based on the AI product I own at work</span></header>
+    <header><h2>1 · Example workflow</h2><span class="chip">Based on the AI product I own at work</span></header><button class="summary" data-go="r1" tabindex="-1"><b>1 · Example workflow</b><span>A support agent whose model steps are bounded, lookups capped, and nothing acts without a person.</span><span class="muted">Try it: run a request to the approval stop.</span></button>
   </section>
 
   <article class="card graph" id="r1-graph" style="--x:40px;--y:540px;--w:580px">
@@ -74,36 +86,61 @@
     </div>
   </article>
 
-  <article class="card note" id="r1-note" style="--x:40px;--y:1050px;--w:580px">
-    <h3>Work at Print Reach</h3>
-    <p class="small">I own an internal AI system across four Print Reach products: a state-machine workflow engine with retrieval and human review. I define its workflows, build agent-assisted prototypes, design the shared AI platform behind it (token broker, MCP gateway, PII controls) and work with engineering on delivery.</p>
+  <article class="card" id="r1-note" style="--x:40px;--y:1050px;--w:580px">
+    <h3>Work at Print Reach · the system this models</h3>
+    <table class="kv-table story">
+      <tr><td>Problem</td><td>People across four Print Reach products repeated multi-step work and hunted through company knowledge to answer customers and run implementations.</td></tr>
+      <tr><td>My part</td><td>I own the product. I defined its workflows and chose a constrained state machine, with a person approving each consequential step, over an open-ended agent. I build agent-assisted prototypes and design the shared AI platform behind it (token broker, MCP gateway, PII controls) with the engineers delivering it.</td></tr>
+      <tr><td>Constraint</td><td>Two business units with separate identity systems, and customer data sanitized before any model sees it.</td></tr>
+      <tr><td>Status</td><td>Assistant: in internal use across four products. Shared platform: in design and delivery.</td></tr>
+      <tr><td>Result</td><td>Daily internal use, and a shout-out for the platform and the AI operations work at a Fullsteam company meeting.</td></tr>
+      <tr><td>Shown here</td><td>The graph above uses the same pattern: bounded model steps, capped lookups, and a person before any action.</td></tr>
+    </table>
     <p class="small"><a href="#r2">2 · Workflow generation →</a></p>
+  </article>
+  <article class="card note evidence" id="r1-evidence" style="--x:660px;--y:1050px;--w:420px">
+    <h3>What runs here</h3>
+    <dl class="ev">
+      <dt>Executes</dt><dd>The graph, step and lookup limits, approval stop and run log run in this page. Classifications and drafts are scripted; nothing is sent.</dd>
+      <dt>Source</dt><dd><a href="https://github.com/bdf1992/portfolio/blob/main/bounded-model.js">bounded-model.js</a></dd>
+      <dt>Checked by</dt><dd><a href="https://github.com/bdf1992/portfolio/blob/main/test/bounded-model.test.cjs">21 runtime tests</a> with a 90% line-coverage floor, run before every deploy.</dd>
+      <dt>Related</dt><dd><a href="https://github.com/bdf1992/bounded-agents">bounded-agents</a>: a separate Python reference implementation of the same pattern, with self-storage fixtures, 37 tests and an eval gate in CI.</dd>
+    </dl>
   </article>
 
   <!-- ===================== region 2 ===================== -->
-  <section class="frame" id="r2" style="--x:1240px;--y:460px;--w:1120px;--h:1650px"><header><h2>2 · Example workflow generation</h2></header></section>
+  <section class="frame" id="r2" style="--x:1240px;--y:460px;--w:1120px;--h:1650px"><header><h2>2 · Example workflow generation</h2></header><button class="summary" data-go="r2" tabindex="-1"><b>2 · Workflow generation</b><span>An authoring agent builds a flow, watches it run, and proposes a revision.</span><span class="muted">A revision installs only if a replay of every request shows nothing that worked gets worse.</span></button></section>
   <article class="card wf-workspace" id="r2-workspace" style="--x:1280px;--y:540px;--w:1040px"><div id="workflow-workspace">
-    <div class="ba-title"><div><span class="ba-eyebrow">Authoring agent</span><h3>Workflow builder</h3></div><button class="btn small" id="ba-reset">Start over</button></div>
+    <div class="ba-title"><div><span class="ba-eyebrow">Authoring agent</span><h3>Workflow builder</h3><p class="sim-label">Authoring decisions are scripted. The resulting graph, approval stops, limits, run history and revision replay execute locally.</p></div><button class="btn small" id="ba-reset">Start over</button></div>
     <div class="ba-pair ba-parent-pair"><section class="ba-graph-panel"><h4>Authoring workflow</h4><div class="graph ba-diagram" id="ba-parent-graph"></div><p class="ba-readout" id="ba-parent-detail" role="status"></p></section>
       <section class="ba-intake"><span class="ba-eyebrow">Build request</span><p id="ba-request"></p><button class="btn primary" id="ba-author">Build this flow</button><p class="ba-readout" id="ba-status" role="status" aria-live="polite"></p></section></div>
     <section class="ba-created" id="ba-created" hidden><div class="ba-created-heading"><div><span class="ba-eyebrow">Generated workflow</span><h3 id="ba-child-title">Support workflow</h3></div><a href="#r1" class="btn small" id="ba-open">Open in #1 ↗</a></div>
       <div class="ba-pair"><section class="ba-graph-panel"><div class="graph ba-diagram" id="ba-child-graph"></div><div class="ba-inner-monitor"><h4>Inner monitor · this run</h4><p id="ba-inner-summary" role="status"></p><p id="ba-inner-event"></p></div><p class="ba-readout" id="ba-node-detail" role="status"></p></section>
         <section class="ba-intake"><span class="ba-eyebrow">Customer request</span><label for="ba-case" class="sr-only">Customer request</label><select id="ba-case"></select><p id="ba-customer-request"></p><div class="row"><button class="btn" id="ba-step">Run next step</button><button class="btn primary" id="ba-run">Run to next stop</button></div><blockquote id="ba-draft" hidden></blockquote><div class="row" id="ba-review" hidden><button class="btn person" id="ba-approve">Approve</button><button class="btn person" id="ba-back">Send back</button></div><p class="ba-readout" id="ba-run-notice" role="status"></p></section></div>
     </section>
-    <section class="ba-outer-monitor"><h4>Outer monitor · goal and outcomes</h4><p id="ba-frame-goal"></p><p id="ba-frame-summary" class="ba-readout"></p><p id="ba-frame-decision" role="status"></p><p id="ba-frame-comparison" hidden></p><p id="ba-frame-tradeoff" hidden class="ba-readout"></p><button class="btn primary" id="ba-revise" hidden>Revise the path from this result</button></section>
+    <section class="ba-outer-monitor"><h4>Outer monitor · goal and outcomes</h4><p id="ba-frame-goal"></p><p id="ba-frame-summary" class="ba-readout"></p><p id="ba-frame-decision" role="status"></p><p id="ba-frame-comparison" hidden></p><div id="ba-replay" hidden></div><p id="ba-frame-tradeoff" hidden class="ba-readout"></p><button class="btn primary" id="ba-revise" hidden>Revise the path from this result</button></section>
     <details id="ba-inspector"><summary>Inspect tools, limits and earlier runs</summary><div id="ba-budget"></div><label for="ba-definition-pick">Saved path</label><select id="ba-definition-pick"></select><pre id="ba-definition"></pre><ol id="ba-trace"></ol><div id="ba-history"></div></details>
 
   </div></article>
-  <article class="card note" id="r2-note" style="--x:1280px;--y:2180px;--w:1040px"><p class="small"><a href="#r3">3 · Data, security, traces and signals →</a></p></article>
+  <article class="card note evidence" id="r2-note" style="--x:1280px;--y:2180px;--w:1040px">
+    <h3>What runs here, and one design decision</h3>
+    <dl class="ev">
+      <dt>Executes</dt><dd>Path installation, graph checks, child runs, the outer monitor and the revision replay all run in this page on <a href="https://github.com/bdf1992/portfolio/blob/main/bounded-model.js">bounded-model.js</a>. The authored paths come from a fixed catalog of steps; this doesn't show a model writing an arbitrary new workflow.</dd>
+      <dt>Why bounded lookups</dt><dd>An unclear request should reach a person with everything tried attached, instead of looping or guessing. The cap turns "keep trying" into a recorded handoff.</dd>
+      <dt>Why replay</dt><dd>A revision can save steps and still break requests that used to work, while every limit holds. Each candidate is replayed against all sample requests first. "Hand off early" is rejected because the reprint request would go from completed to a person; "one lookup, then hand off" is installed.</dd>
+      <dt>Checked by</dt><dd><a href="https://github.com/bdf1992/portfolio/blob/main/test/bounded-model.test.cjs">runtime tests</a>, including this exact counterexample.</dd>
+    </dl>
+    <p class="small"><a href="#r3">3 · Connection policy →</a></p>
+  </article>
 
   <!-- ===================== region 3 ===================== -->
   <section class="frame" id="r3" style="--x:2480px;--y:460px;--w:1120px;--h:920px">
-    <header><h2>3 · Data, security, traces &amp; signals</h2><span class="chip">Shared records · enforced permissions · observable results</span></header>
+    <header><h2>3 · Connection policy</h2><span class="chip">One rule · three presentations · local simulation</span></header><button class="summary" data-go="r3" tabindex="-1"><b>3 · Connection policy</b><span>One connection rule, presented as an editor, an HTTP response and an MCP result.</span><span class="muted">Local simulation, linked to the real transports and their parity tests.</span></button>
   </section>
 
   <article class="card" id="r3-ask" style="--x:2520px;--y:540px;--w:420px">
     <h3>Ask for a connection</h3>
-    <p class="small muted">Shared data and permissions across editor, HTTP and MCP.</p>
+    <p class="sim-label">Local simulation: the editor, HTTP and MCP views below all apply the same browser-side rule. No request is sent and no MCP session is opened.</p>
     <div class="stack">
       <div class="row">
         <label class="field">From <select id="w-from"></select></label>
@@ -139,12 +176,22 @@
 
   <article class="card" id="r3-mcp" style="--x:3240px;--y:1000px;--w:340px">
     <h3>Through MCP <span class="badge model">agent</span></h3>
-    <pre id="v-mcp">—</pre><p class="small"><a href="#r4">4 · Generative UI →</a></p>
+    <pre id="v-mcp">—</pre>
   </article>
 
   <!-- ===================== region 4 ===================== -->
+  <article class="card note evidence" id="r3-note" style="--x:2520px;--y:1400px;--w:1060px">
+    <h3>What runs here</h3>
+    <dl class="ev">
+      <dt>Executes</dt><dd>One <code>checkWire</code> function in <a href="https://github.com/bdf1992/portfolio/blob/main/demos.js">demos.js</a>; the HTTP and MCP panels format its result as those transports would.</dd>
+      <dt>The real transports</dt><dd><a href="https://github.com/bdf1992/schematically">Schematically</a> runs the browser API, a REST surface and an <a href="https://github.com/bdf1992/schematically/blob/main/mcp/server.mjs">MCP server</a> over one data core, and checks they agree in <a href="https://github.com/bdf1992/schematically/blob/main/tests/agent_api_mcp_golden_qa.py">API/MCP golden tests</a> run by its <a href="https://github.com/bdf1992/schematically/blob/main/scripts/qa.py">QA gate</a>.</dd>
+      <dt>Limits</dt><dd>This models a connection rule on a diagram. It doesn't show authentication or enforcement on a real network.</dd>
+    </dl>
+    <p class="small"><a href="#r4">4 · Generative UI →</a></p>
+  </article>
+
   <section class="frame" id="r4" style="--x:3720px;--y:460px;--w:1120px;--h:920px">
-    <header><h2>4 · Generative UI</h2><span class="chip">Design system + compiler · in development</span></header>
+    <header><h2>4 · Generative UI</h2><span class="chip">Design system + compiler · in development</span></header><button class="summary" data-go="r4" tabindex="-1"><b>4 · Generative UI</b><span>One page definition compiled into seven looks; switching changes this page.</span><span class="muted">Saved compiler output and a saved contrast report, labeled as such.</span></button>
   </section>
 
   <article class="card" id="r4-pick" style="--x:3760px;--y:540px;--w:540px">
@@ -168,16 +215,21 @@
     <pre id="look-api"></pre>
   </article>
 
-  <article class="card note" id="r4-note" style="--x:4340px;--y:1130px;--w:460px">
-    <p class="small">bdos-design · versioned tokens, validation contracts and HTML/CSS compilation. Private, in development.</p>
+  <article class="card note evidence" id="r4-note" style="--x:4340px;--y:1130px;--w:460px">
+    <h3>What runs here</h3>
+    <dl class="ev">
+      <dt>Executes</dt><dd>Picking a look swaps this page's compiled CSS for real.</dd>
+      <dt>Saved</dt><dd>The compiler response and the validation report are saved output from bdos-design 0.1.0 (private, in development), generated 2026-10-26. They are not recomputed in your browser.</dd>
+      <dt>Covers</dt><dd>Color contrast and surface separation for each compiled look, light and dark. Not keyboard navigation (checked separately), and not this page's light-mode adjustment to Night glass.</dd>
+    </dl>
   </article>
 </div>
 </main>
 
 <script src="looks/looks.js"></script>
-<script src="canvas.js?v=581d0b63bcef"></script>
-<script src="bounded-model.js?v=3ecd441a5832"></script>
-<script src="demos.js?v=edcb9cdc3285"></script>
-<script src="workflow-view.js?v=7bb3b69d01cc"></script>
+<script src="canvas.js?v=2d7295edda9d"></script>
+<script src="bounded-model.js?v=6bfa563a379c"></script>
+<script src="demos.js?v=c8879826d1f2"></script>
+<script src="workflow-view.js?v=fafd8a251616"></script>
 </body>
 </html>

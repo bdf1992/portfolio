@@ -63,25 +63,31 @@ test('authoring produces a validated definition installed as the actual child gr
   assert.match(e.snapshot().monitoring.external.decision,/Run a request/);assert.equal(e.snapshot().monitoring.internal,null);
   assert.equal(stopped(e,'c3').loops.gather,2);
 });
-test('monitored evidence authors a different path whose saved edges change execution',()=>{
+test('a revision is installed only after replaying every sample request; regressions are rejected',()=>{
   const e=authored(),failed=stopped(e,'c3'),old=structuredClone(failed);
-  const revised=e.revise();assert.equal(revised.version,2);assert.equal(revised.basedOn.runId,failed.id);
-  assert.equal(revised.edges.find(x=>x.from==='classify'&&x.on==='missing').to,'handoff');
-  assert.ok(!revised.nodes.includes('gather'));assert.ok(!revised.edges.some(x=>x.from==='gather'||x.to==='gather'));assert.equal(validatePath(revised),true);
-  assert.equal(e.snapshot().paths[1].edges.find(x=>x.from==='classify'&&x.on==='missing').to,'gather');
-  const next=stopped(e,'c3');assert.equal(next.status,'handoff');assert.equal(next.loops.gather,0);
-  assert.ok(!next.visited.includes('gather'));assert.deepEqual(e.snapshot().runs[0],old);
-  assert.equal(e.snapshot().builder.toolsUsed,12);assert.equal(e.snapshot().builder.canRevise,false);
-  const frame=e.snapshot().monitoring.external;assert.equal(frame.authoredRuns,2);assert.equal(frame.completed,0);
-  assert.deepEqual(frame.comparison,{caseId:'c3',before:{runId:failed.id,pathId:failed.pathId,steps:failed.steps,lookups:3,status:'handoff'},after:{runId:next.id,pathId:next.pathId,steps:3,lookups:0,status:'handoff'}});
-  assert.match(frame.decision,/same request/);assert.match(frame.tradeoff,/may hand off requests a lookup could have resolved/);
-  assert.equal(frame.limitsHeld,true);
-  e.start('c2');assert.match(e.snapshot().monitoring.external.decision,/Continue the current run/);
-  assert.deepEqual(e.snapshot().monitoring.external.comparison,frame.comparison);
-  e.runToStop();const awaiting=e.snapshot().monitoring.external;
-  assert.match(awaiting.decision,/Wait for a person/);assert.equal(awaiting.completed,0);
-  assert.equal(awaiting.awaitingReview,1);assert.deepEqual(awaiting.comparison,frame.comparison);
-  assert.equal(e.snapshot().builder.toolsUsed,14);
+  const revised=e.revise(),snap=e.snapshot();
+  const [early,one]=snap.builder.replay;
+  assert.equal(early.id,'early-handoff');assert.equal(early.accepted,false);
+  const c1=early.rows.find(r=>r.caseId==='c1');assert.equal(c1.before.status,'complete');assert.equal(c1.after.status,'handoff');
+  assert.equal(one.id,'one-lookup');assert.equal(one.accepted,true);
+  assert.ok(one.rows.every(r=>r.before.status!=='complete'||r.after.status==='complete'));
+  assert.equal(revised.version,2);assert.equal(revised.missing,'lookup');assert.equal(revised.limits.gather,1);
+  assert.equal(revised.basedOn.runId,failed.id);assert.equal(revised.basedOn.revision,'Allow one lookup, then hand off');
+  assert.equal(validatePath(revised),true);assert.deepEqual(snap.runs[0],old);
+  assert.deepEqual(snap.builder.trace.filter(x=>x.tool==='paths.replay').map(x=>x.accepted),[false,true]);
+  const next=stopped(e,'c3');assert.equal(next.status,'handoff');assert.equal(next.loops.gather,1);assert.ok(next.steps<failed.steps);
+  const frame=e.snapshot().monitoring.external;
+  assert.deepEqual(frame.comparison,{caseId:'c3',before:{runId:failed.id,pathId:failed.pathId,steps:failed.steps,lookups:3,status:'handoff'},after:{runId:next.id,pathId:next.pathId,steps:next.steps,lookups:1,status:'handoff'}});
+  assert.equal(frame.usefulness,'cheaper, same outcome');assert.equal(frame.limitsHeld,true);
+  assert.match(frame.decision,/outcome handoff → handoff/);assert.match(frame.decision,/Usefulness: cheaper/);
+  assert.match(frame.tradeoff,/single lookup still resolve/);
+});
+test('review counterexample: the early-handoff revision would have turned a completed reprint into a handoff',()=>{
+  // Before replay gating, revise() installed early handoff and the monitor still reported limits held.
+  const e=authored();stopped(e,'c1');e.decide(true);e.runToStop();stopped(e,'c3');e.revise();
+  e.start('c1');e.runToStop();e.decide(true);const again=e.runToStop();
+  assert.equal(again.status,'complete');assert.equal(again.loops.gather,1);
+  const frame=e.snapshot().monitoring.external;assert.equal(frame.usefulness,'unchanged');assert.match(frame.decision,/outcome complete → complete/);
 });
 test('successful or unrelated evidence cannot authorize a path revision',()=>{
   const e=createSystem();assert.throws(()=>e.revise());stopped(e,'c3');assert.throws(()=>e.revise());
@@ -112,13 +118,13 @@ test('parent run limit bounds authored starts while preserving completed runs',(
   assert.equal(e.snapshot().builder.runsUsed,3);assert.equal(e.snapshot().builder.toolsUsed,10);
   assert.deepEqual(e.snapshot().runs,runs);assert.equal(e.snapshot().builder.status,'handoff');
 });
-test('fourteen tools cover two authorings and three observed runs including the evidence-based revision',()=>{
+test('sixteen tools cover two authorings, two replays and three observed runs',()=>{
   const e=authored();stopped(e,'c2');e.decide(true);e.runToStop();
   stopped(e,'c3');assert.equal(e.snapshot().builder.toolsUsed,8);
-  e.revise();assert.equal(e.snapshot().builder.toolsUsed,12);
-  const revised=stopped(e,'c3');assert.equal(revised.loops.gather,0);
-  assert.equal(e.snapshot().builder.toolsUsed,14);assert.equal(e.snapshot().builder.maxTools,14);
-  assert.throws(()=>e.start('c2'),/three-run limit/);assert.equal(e.snapshot().builder.toolsUsed,14);
+  e.revise();assert.equal(e.snapshot().builder.toolsUsed,14);
+  const revised=stopped(e,'c3');assert.equal(revised.loops.gather,1);
+  assert.equal(e.snapshot().builder.toolsUsed,16);assert.equal(e.snapshot().builder.maxTools,16);
+  assert.throws(()=>e.start('c2'),/three-run limit/);assert.equal(e.snapshot().builder.toolsUsed,16);
   assert.equal(e.snapshot().runs.length,3);assert.equal(e.snapshot().builder.status,'handoff');
 });
 test('unfinished authored children cannot be abandoned to bypass monitoring charges',()=>{

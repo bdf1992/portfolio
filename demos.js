@@ -272,9 +272,14 @@ function checkWire(doc, req) {
     $("look-grid").querySelectorAll("button").forEach((b) => (b.onclick = () => pick(b.dataset.look)));
     $("look-mood").textContent = "";
     $("look-char").innerHTML = Object.entries(L.character).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(String(v).split(",")[0].replace(/"/g, ""))}</td></tr>`).join("");
-    $("look-score").textContent = `${L.passed}/${L.total} checks · light and dark; five shown (dark).`;
-    $("look-measures").innerHTML = L.measures.map((m,i) => `<div class="measure"><span class="badge ${m.ok ? "ok" : "no"}">${m.ok ? "pass" : "fail"}</span>
-      <span>${esc(["Text, controls and focus","High-contrast mode","Primary text contrast","Panel contrast","Raised-surface contrast"][i]||m.says)} <span class="muted mono">${m.value} (${m.kind} ${m.bound})</span></span></div>`).join("");
+    $("look-score").textContent = `Saved report · bdos-design 0.1.0 · 2026-10-26 · ${L.passed}/${L.total} checks across light and dark; the five summary checks for dark are shown.`;
+    // Bound 1 means a normalized margin: the worst pair's contrast divided by what it needs (1.00 = just meets).
+    // Other bounds are plain contrast ratios.
+    const reading = (m) => m.bound === 1
+      ? `worst case ${m.value.toFixed(2)}× the required contrast (1.00 = just meets)`
+      : `${m.value}:1 contrast, ${m.kind} ${m.bound}:1`;
+    $("look-measures").innerHTML = L.measures.map((m) => `<div class="measure"><span class="badge ${m.ok ? "ok" : "no"}">${m.ok ? "pass" : "fail"}</span>
+      <span>${esc(m.says)} <span class="muted mono">${esc(reading(m))}</span></span></div>`).join("");
     const req = { look: current, document: { catalog: "bdos-design@0.1.0", title: "Approve a reply", root: { type: "page", "...": "" } } };
     $("look-api").textContent = `POST /v1/compile\n${JSON.stringify(req, null, 2)}\n\n← 200\n${JSON.stringify({ ok: true, look: current, brand: L.brand, css: `:root { --bd-color-accent: ${L.character.Accent}; --bd-radius-card: ${L.character["Card rounding"]}; … }`, html: "<!doctype html>…" }, null, 2)}`;
     redraw();

@@ -50,8 +50,15 @@
     el('ba-frame-summary').textContent=external.summary.replace(/^1 authored runs:/,'1 authored run:')+(external.authoredRuns?external.limitsHeld?' Bounds and approval: pass.':' Bounds or approval: review required.':'');
     el('ba-frame-decision').textContent=b.status==='handoff'?b.observation:!path.version?'Ready to build.':run?.status==='review'?'Awaiting approval.':run&&['ready','running'].includes(run.status)?'Run in progress.':b.canRevise?'Lookup limit reached. Revision available.':external.authoredRuns?'Run recorded.':'Ready for first run.';
     const comparison=external.comparison;el('ba-frame-comparison').hidden=!comparison;
-    el('ba-frame-comparison').textContent=comparison?`${comparison.before.pathId} → ${comparison.after.pathId} · steps ${comparison.before.steps} → ${comparison.after.steps} · lookups ${comparison.before.lookups} → ${comparison.after.lookups} · ${states[comparison.after.status].toLowerCase()}`:'';
-    el('ba-frame-tradeoff').hidden=!external.tradeoff;el('ba-frame-tradeoff').textContent=external.tradeoff?'Earlier handoff: fewer lookups; more requests may need a person.':'';
+    el('ba-frame-comparison').innerHTML=comparison?`<span class="cmp-row"><b>Same request, ${esc(comparison.before.pathId)} → ${esc(comparison.after.pathId)}</b></span>`
+      +`<span class="cmp-row">Outcome <b>${esc(states[comparison.before.status])} → ${esc(states[comparison.after.status])}</b> · steps ${comparison.before.steps} → ${comparison.after.steps} · lookups ${comparison.before.lookups} → ${comparison.after.lookups}</span>`
+      +`<span class="cmp-row"><span class="badge ${external.limitsHeld?'ok':'no'}">limits ${external.limitsHeld?'held':'broken'}</span> <span class="badge ${external.usefulness==='regressed'?'no':'ok'}">usefulness: ${esc(external.usefulness)}</span></span>`:'';
+    const shortName={c1:'Reprint',c2:'Billing',c3:'Unclear'},cell=x=>`${states[x.status]} · ${x.steps}`;
+    el('ba-replay').hidden=!external.replay.length;
+    el('ba-replay').innerHTML=external.replay.length?`<h4>Revision replay · every sample request, before installing</h4><table class="kv-table replay"><tr><th>Candidate</th>${external.replay[0].rows.map(r=>`<th>${shortName[r.caseId]}</th>`).join('')}<th>Verdict</th></tr>`
+      +external.replay.map(c=>`<tr><td>${esc(c.label)}</td>${c.rows.map(r=>`<td class="${r.before.status==='complete'&&r.after.status!=='complete'?'regress':''}">${esc(cell(r.before))} → ${esc(cell(r.after))}</td>`).join('')}<td><span class="badge ${c.accepted?'ok':'no'}">${c.accepted?'installed':'rejected'}</span></td></tr>`).join('')
+      +`</table><p class="ba-readout">Sandbox replay assumes the person approves the first draft; nothing is recorded as a run. A candidate is rejected if any request that completed would go to a person.</p>`:'';
+    el('ba-frame-tradeoff').hidden=!external.tradeoff;el('ba-frame-tradeoff').textContent=external.tradeoff||'';
     el('ba-revise').hidden=!b.canRevise;
     el('ba-budget').textContent=`Parent limits: ${b.toolsUsed}/${b.maxTools} tools · ${b.versionsUsed}/${b.maxVersions} paths · ${b.runsUsed}/${b.maxRuns} child runs`;
     if(!chosenPath||!state.paths.some(item=>item.id===chosenPath))chosenPath=path.id;

@@ -21,10 +21,18 @@ jobs:
           node-version: 24
       - name: Check the workflow model
         run: node scripts/check-workflow.cjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Browser acceptance (keyboard, overview, replay, evidence links)
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python scripts/check-browser.py
       - name: Stage public files only
         run: |
           mkdir -p stage
-          cp index.html style.css *.js stage/
+          cp index.html style.css *.js og.png stage/
           cp -r looks stage/
           ls -R stage
       - name: Deploy to Cloudflare Pages

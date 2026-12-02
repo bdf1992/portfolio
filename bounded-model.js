@@ -46,7 +46,7 @@
   function createSystem(){
     let state;
     const listeners=new Set();
-    function initial(){const path=pathDefinition(0,{gather:3,revise:2,steps:24});return {path,current:null,runs:[],paths:[path],builder:{status:'ready',toolsUsed:0,maxTools:14,versionsUsed:0,maxVersions:2,runsUsed:0,maxRuns:3,trace:[],observation:'Author a bounded path, then monitor its runs in #1.',canRevise:false,evidence:null}};}
+    function initial(){const path=pathDefinition(0,{gather:3,revise:2,steps:24});return {path,current:null,runs:[],paths:[path],builder:{status:'ready',toolsUsed:0,maxTools:16,versionsUsed:0,maxVersions:2,runsUsed:0,maxRuns:3,trace:[],replay:[],observation:'Author a bounded path, then monitor its runs in #1.',canRevise:false,evidence:null}};}
     state=initial();
     function monitoring(){
       const run=state.current,b=state.builder,runs=state.runs.filter(item=>item.pathVersion>0);
@@ -65,20 +65,23 @@
         const before=runs.slice(0,i).reverse().find(item=>item.caseId===after.caseId&&item.pathVersion!==after.pathVersion&&terminal.has(item.status));
         if(before)comparison={caseId:after.caseId,before:outcome(before),after:outcome(after)};
       }
+      const usefulness=!comparison?null:comparison.before.status==='complete'&&comparison.after.status!=='complete'?'regressed'
+        :comparison.before.status!=='complete'&&comparison.after.status==='complete'?'improved'
+        :comparison.after.steps<comparison.before.steps?'cheaper, same outcome':comparison.after.steps>comparison.before.steps?'costlier, same outcome':'unchanged';
       const summary=runs.length?`${runs.length} authored runs: ${completed} completed after approval, ${awaitingReview} awaiting review, ${handoffs} stopped for a person.`:'No authored run outcomes yet.';
       let decision;
       if(!state.path.version)decision='Author a bounded flow from the request before assessing its results.';
       else if(b.status==='handoff')decision='The authoring agent has stopped. A person must review the frame or reset this example.';
       else if(run&&['ready','running'].includes(run.status))decision='Continue the current run before judging its outcome.';
       else if(run?.status==='review')decision='Wait for a person to review the draft; no completed outcome is claimed yet.';
-      else if(comparison)decision=`For the same request, the revised path used ${comparison.after.lookups} lookups and ${comparison.after.steps} steps; the earlier path used ${comparison.before.lookups} lookups and ${comparison.before.steps} steps. Both outcomes remain recorded.`;
+      else if(comparison)decision=`For the same request: outcome ${comparison.before.status} → ${comparison.after.status}, steps ${comparison.before.steps} → ${comparison.after.steps}, lookups ${comparison.before.lookups} → ${comparison.after.lookups}. Limits held: ${limitsHeld?'yes':'no'}. Usefulness: ${usefulness}. Both runs remain recorded.`;
       else if(b.canRevise)decision='The lookup limit was reached without identifying the request. Try an earlier human handoff, then compare the same request.';
       else if(awaitingReview)decision='Wait for a person to review the draft; no completed outcome is claimed yet.';
       else if(!runs.length)decision='Run a request through the authored flow to assess whether it meets the original request.';
       else decision='Review the recorded outcomes against the original request before changing the flow.';
       return {internal,external:{request,goal:'Resolve identifiable requests without guessing or bypassing approval',authoredRuns:runs.length,
         completed,awaitingReview,handoffs,limitsHeld,summary,decision,
-        tradeoff:state.path.missing==='handoff'?'Earlier handoff avoids repeated lookups, but may hand off requests a lookup could have resolved.':'',comparison}};
+        tradeoff:state.path.missing==='handoff'?'Earlier handoff avoids repeated lookups, but may hand off requests a lookup could have resolved.':state.path.version>1?'One lookup before handoff: requests that need a single lookup still resolve; unclear requests reach a person sooner.':'',comparison,usefulness,replay:copy(state.builder.replay||[])}};
     }
     function snapshot(){return copy({...state,monitoring:monitoring()});}
     function emit(){for(const listener of listeners)listener(snapshot());}
@@ -87,7 +90,7 @@
       if(!b.trace.some(item=>item.result==='refused'&&item.detail===reason))trace('Runtime','refused',reason);
       emit();throw new Error(reason);
     }
-    function reserve(count){if(state.builder.toolsUsed+count>state.builder.maxTools)refuse('The authoring agent reached its 14-tool limit. A person must review or reset this example.');}
+    function reserve(count){if(state.builder.toolsUsed+count>state.builder.maxTools)refuse(`The authoring agent reached its ${state.builder.maxTools}-tool limit. A person must review or reset this example.`);}
     function tool(name,detail,extra={}){state.builder.toolsUsed++;trace(name,'used',detail,extra);}
     function build(limits,missing,basedOn){
       const b=state.builder;
@@ -172,9 +175,45 @@
       else{event(run,'confirm','the draft',`Revision limit of ${run.path.limits.revise} reached. A person takes over.`,null,'revision_limit');move(run,'limit');}
       run.status='running';observe(run);emit();return copy(run);
     }
+    // Replay: run a sample request through a path in a sandbox, assuming the person approves the first draft.
+    // Nothing is recorded as a run; it only answers "what would this path do to this request?"
+    function simulate(path,sample){
+      let node='intake',steps=0,gather=0,classifyN=0;
+      for(;;){
+        if(steps>=path.limits.steps)return {status:'budget_exhausted',steps,lookups:gather};
+        steps++;
+        if(node==='intake')node='classify';
+        else if(node==='classify'){const r=sample.classify[Math.min(classifyN++,sample.classify.length-1)];node=r.missing?(path.missing==='handoff'?'handoff':'gather'):'draft';}
+        else if(node==='gather'){if(gather>=path.limits.gather)node='handoff';else{gather++;node='classify';}}
+        else if(node==='draft')node='confirm';
+        else if(node==='confirm')node='act';
+        else if(node==='act')node='close';
+        else if(node==='close')return {status:'complete',steps,lookups:gather};
+        else if(node==='handoff')return {status:'handoff',steps,lookups:gather};
+      }
+    }
+    const candidates=limits=>[
+      {id:'early-handoff',label:'Hand off as soon as information is missing',limits:copy(limits),missing:'handoff'},
+      {id:'one-lookup',label:'Allow one lookup, then hand off',limits:{...copy(limits),gather:1},missing:'lookup'}];
     function revise(){
       const b=state.builder;if(!b.canRevise)throw new Error('No monitored lookup-limit run is available for a revision within the authoring bounds');
-      return build(state.path.limits,'handoff',{runId:b.evidence.runId,pathId:state.path.id,reason:'Lookup limit reached without identifying the request'});
+      const evidence={runId:b.evidence.runId,pathId:state.path.id,reason:'Lookup limit reached without identifying the request'};
+      b.replay=[];
+      for(const c of candidates(state.path.limits)){
+        reserve(1);
+        const candidate=pathDefinition(b.versionsUsed+1,c.limits,c.missing);
+        const rows=cases.map(sample=>({caseId:sample.id,before:simulate(state.path,sample),after:simulate(candidate,sample)}));
+        const regressed=rows.filter(r=>r.before.status==='complete'&&r.after.status!=='complete');
+        const helped=rows.some(r=>r.after.status===r.before.status&&r.after.steps<r.before.steps);
+        const accepted=!regressed.length&&helped;
+        tool('paths.replay',`${c.label}: replayed all ${cases.length} sample requests against ${state.path.id}. `+
+          (regressed.length?`Rejected: ${regressed.map(r=>r.caseId).join(', ')} would go from completed to a person.`
+            :helped?'Accepted: no completed request gets worse and at least one costs less.':'Rejected: nothing improves.'),
+          {candidate:c.id,accepted});
+        b.replay.push({id:c.id,label:c.label,accepted,rows});
+        if(accepted)return build(c.limits,c.missing,{...evidence,revision:c.label,replayed:rows});
+      }
+      refuse('No candidate revision kept every completed request working. A person must review the frame.');
     }
     return {snapshot,author,start,step,runToStop,decide,revise,
       reset:()=>{state=initial();emit();return snapshot();},
