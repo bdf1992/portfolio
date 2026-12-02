@@ -76,6 +76,19 @@ async def main() -> int:
         if "limits held" not in comparison or "usefulness" not in comparison:
             fails.append(f"monitor did not separate limits from usefulness: {comparison!r}")
 
+        # Reading view after the overview: no summaries, nothing dimmed.
+        await pg.evaluate("document.querySelector('#jump button[data-go=\"all\"]').click()")
+        await pg.wait_for_timeout(600)
+        await pg.click("#mode")
+        await pg.wait_for_timeout(300)
+        leftovers = await pg.evaluate("""() => ({far: document.body.classList.contains('far'),
+            summaries: [...document.querySelectorAll('.frame > .summary')].filter(e => getComputedStyle(e).display !== 'none').length,
+            dimmed: [...document.querySelectorAll('.card')].filter(e => parseFloat(getComputedStyle(e).opacity) < 1).length})""")
+        if leftovers["far"] or leftovers["summaries"] or leftovers["dimmed"]:
+            fails.append(f"reading view kept overview state: {leftovers}")
+        await pg.click("#mode")
+        await pg.wait_for_timeout(300)
+
         html = await pg.content()
         for needle in ["github.com/bdf1992/bounded-agents", "test/bounded-model.test.cjs", "bounded-model.js",
                        "agent_api_mcp_golden_qa.py", "demos.js", "Local simulation", "Saved report"]:

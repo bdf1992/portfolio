@@ -10,7 +10,7 @@
   function apply() {
     world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`;
     // Semantic zoom: when text would be too small to read, show each section's summary instead.
-    document.body.classList.toggle("far", cam.s < 0.42);
+    document.body.classList.toggle("far", cam.s < 0.42 && !document.body.classList.contains("reading"));
   }
   function clamp(s) { return Math.min(MAX, Math.max(MIN, s)); }
 
@@ -223,6 +223,7 @@
   const modeBtn = document.getElementById("mode");
   function setReading(on) {
     document.body.classList.toggle("reading", on);
+    if (on) document.body.classList.remove("far");  // overview summaries belong to the canvas only
     modeBtn.setAttribute("aria-pressed", String(on));
     modeBtn.textContent = on ? "Canvas view" : "Reading view";
     if (!on) { drawWires(); go("all", true); }

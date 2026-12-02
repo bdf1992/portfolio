@@ -317,3 +317,7 @@ body.far .card:not(.intro){opacity:.12;pointer-events:none}
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 svg g.node:focus{outline:none}
 svg g.node:focus-visible rect{stroke:var(--accent);stroke-width:3}
+
+/* Reading view never shows the overview summaries or dims cards, whatever the camera last did. */
+body.reading .frame > .summary{display:none!important}
+body.reading .card{opacity:1!important;pointer-events:auto!important}
