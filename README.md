@@ -38,6 +38,7 @@ node scripts/check-workflow.cjs
 retains source/test hashes, Node identity, count, coverage and elapsed time under ignored `verification/`.
 Browser behavior and layout are checked separately; no UI line-coverage percentage is claimed.
 
-Hosted on Cloudflare Pages. Deploy only the public HTML, CSS, JS and `looks/` assets from a staging
-directory with `wrangler pages deploy <staging-directory> --project-name portfolio --branch main`.
-Keep tests, verification artifacts, Git metadata and private files out of the upload.
+Hosted on Cloudflare Pages. Every push to `main` deploys through `.github/workflows/deploy.yml`: it runs the
+workflow check, stages only the public HTML, CSS, JS and `looks/` assets, and runs `wrangler pages deploy`.
+It needs two repository secrets: `CLOUDFLARE_API_TOKEN` (a token with Cloudflare Pages: Edit) and
+`CLOUDFLARE_ACCOUNT_ID`. Tests, verification artifacts, Git metadata and private files never reach the upload.
