@@ -240,6 +240,22 @@
       go(["r1", "r2", "r3", "r4"].includes(id) ? id : "home", true);
     });
   });
+  // In-page links (#r1..#r4) would make the browser scroll the clipped viewport to the
+  // target, shifting the whole canvas under the toolbar. Fly the camera instead.
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || document.body.classList.contains("reading")) return;
+    const id = a.getAttribute("href").slice(1);
+    if (!["r1", "r2", "r3", "r4"].includes(id)) return;
+    e.preventDefault();
+    history.replaceState(null, "", `#${id}`);
+    go(id);
+  });
+  // The canvas never scrolls; the camera moves. Undo any scroll the browser applies.
+  viewport.addEventListener("scroll", () => {
+    if (document.body.classList.contains("reading")) return;
+    if (viewport.scrollTop || viewport.scrollLeft) { viewport.scrollTop = 0; viewport.scrollLeft = 0; }
+  });
   window.addEventListener("hashchange", () => {
     const id = location.hash.slice(1);
     if (["r1", "r3", "r2", "r4"].includes(id)) go(id);
