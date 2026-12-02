@@ -67,6 +67,11 @@
       return;
     }
     if (id === "all") return fit(bounds(), instant);
+    if (id === "home") {
+      // Open readable: the intro near the top, the first regions peeking in below.
+      const b = box(document.getElementById("intro"));
+      return fit({ x: b.x + b.w / 2 - 800, y: b.y - 200, w: 1600, h: 1000 }, instant);
+    }
     const b = box(document.getElementById(id));
     fit({ x: b.x - 10, y: b.y - 30, w: b.w + 20, h: b.h + 40 }, instant);
   }
@@ -220,6 +225,7 @@
     setReading(reading);
     const initial = location.hash.slice(1);
     if (["r1", "r3", "r2", "r4"].includes(initial)) go(initial, true);
+    else if (!reading) go("home", true);
     requestAnimationFrame(() => document.body.classList.remove("booting"));
   });
   window.addEventListener("hashchange", () => {

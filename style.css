@@ -264,3 +264,22 @@ body.reading .card { scroll-margin-top: 70px; }
 /* hide the canvas until the first fit, so it never flashes unpositioned */
 body.booting .world{opacity:0}
 .world{transition:opacity .18s ease}
+
+/* Light mode for the night-glass look: the compiled tokens put grey cards on a grey
+   ground, which reads muddy. Lift the ground, make cards near-white, darken secondary text. */
+@media (prefers-color-scheme: light) {
+  :root:has(link#look-css[href*="night-glass"]) {
+    --bg: #eef1f5;
+    --dot: #c9d1db;
+    --card: rgb(255 255 255 / 0.92);
+    --card-solid: #ffffff;
+    --ink: #0f172a;
+    --muted: #3f4a5a;
+    --line: #d3dae3;
+    --frame: rgb(255 255 255 / 0.45);
+    --frame-line: rgb(15 23 42 / 0.18);
+    --code-bg: #f4f6f9;
+    --accent: #8a4b00;
+    --on-accent: #ffffff;
+  }
+}
