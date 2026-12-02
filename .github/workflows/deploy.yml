@@ -25,6 +25,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Browser acceptance (keyboard, overview, replay, evidence links)
+        timeout-minutes: 8
         run: |
           pip install playwright
           python -m playwright install --with-deps chromium
